@@ -1,9 +1,11 @@
-;;; mlso-theme.el --- A dark, medium contrast theme -*- lexical-binding :t; -*-
+;;; mlso-theme.el --- A dark, medium contrast theme -*- lexical-binding: t; -*-
 
-;;; Version: 1.2
-;;; URL: https://github.com/Mulling/mlso-theme
-;;; Author: github.com/Mulling
-;;; Package-Requires: ((emacs "24"))
+;; Author: github.com/Mulling
+;; URL: https://github.com/conao3/mlso-theme
+;; Version: 1.2
+;; Keywords: faces
+;; Package-Requires: ((emacs "24"))
+;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Commentary:
 ;;;            _                 _   _                               _
@@ -14,219 +16,242 @@
 ;;;
 ;;; A dark, medium contrast theme with warm colors.
 ;;;
-;;; This work is licensed under the WTFPL.  See <http://www.wtfpl.net/about/>.
-;;; This is also a work in progress, so things may change.
+;;; See LICENSE for the GNU General Public License terms.
 
 ;;; Code:
 
 (deftheme mlso
   "A dark, medium contrast theme.")
 
-;;; no terminal support - for now
-(when window-system
- (let ((black       "#0E0D0B")
-       (light-black "#685C50")
-       (white       "#E1D771")
-       (gray        "#292723")
-       (red         "#FE7246")
-       (green       "#43A047")
-       (yellow      "#FE9D4D")
-       (blue        "#83A598")
-       (magenta     "#D73570")
-       (cyan        "#83A5B3")
-       (orange      "#FE8019")
-       (salmon      "#D7875F"))
+(defun mlso-theme--set-color-faces (faces)
+  "Register FACES for graphical frames and terminals with at least 256 colors.
+Each entry is a face name followed by a property list of face attributes."
+  ;; Register unconditionally: an Emacs daemon can create both kinds of frame.
+  ;; Low-color terminals keep their existing face defaults.
+  (apply #'custom-theme-set-faces 'mlso
+         (mapcar (lambda (face)
+                   (let ((attrs (cdr face)))
+                     (list (car face)
+                           `((((type graphic)) ,attrs)
+                             (((min-colors 256)) ,attrs)))))
+                 faces)))
 
-   (custom-theme-set-faces
-    'mlso
+(let ((black       "#0E0D0B")
+      (light-black "#685C50")
+      (white       "#E1D771")
+      (gray        "#292723")
+      (red         "#FE7246")
+      (green       "#43A047")
+      (yellow      "#FE9D4D")
+      (blue        "#83A598")
+      (magenta     "#D73570")
+      (cyan        "#83A5B3")
+      (orange      "#FE8019")
+      (salmon      "#D7875F"))
 
-    `(default     ((t :background ,black :foreground ,white)))
-    `(cursor      ((t :background ,orange :foreground ,black)))
-    `(fringe      ((t :inherit default :background ,black :foreground ,gray)))
-    `(error       ((t :foreground ,red)))
-    `(success     ((t :foreground ,green)))
-    `(warning     ((t :foreground ,yellow)))
-    `(header-line ((t :background ,gray)))
+  (mlso-theme--set-color-faces
+   `((default     :background ,black :foreground ,white)
+     (cursor      :background ,orange :foreground ,black)
+     (fringe      :inherit default :background ,black :foreground ,gray)
+     (error       :foreground ,red)
+     (success     :foreground ,green)
+     (warning     :foreground ,yellow)
+     (header-line :background ,gray)
 
-    ;; font lock
-    `(font-lock-builtin-face           ((t :foreground ,blue)))
-    `(font-lock-comment-face           ((t :foreground ,light-black)))
-    `(font-lock-constant-face          ((t :foreground ,salmon)))
-    `(font-lock-doc-face               ((t :foreground ,green)))
-    `(font-lock-function-name-face     ((t :foreground ,yellow)))
-    `(font-lock-keyword-face           ((t :foreground ,red)))
-    `(font-lock-string-face            ((t :foreground ,green)))
-    `(font-lock-type-face              ((t :foreground ,salmon)))
-    `(font-lock-variable-name-face     ((t :foreground ,cyan)))
-    `(font-lock-reference-face         ((t :foreground ,white)))
-    `(font-lock-preprocessor-face      ((t :foreground ,yellow)))
-    `(font-lock-warning-face           ((t :foreground ,red)))
-    `(font-lock-negation-char-face     ((t :foregournd ,blue)))
-    `(font-lock-comment-delimiter-face ((t :inherit font-lock-comment-face)))
+     ;; font lock
+     (font-lock-builtin-face           :foreground ,blue)
+     (font-lock-comment-face           :foreground ,light-black)
+     (font-lock-constant-face          :foreground ,salmon)
+     (font-lock-doc-face               :foreground ,green)
+     (font-lock-function-name-face     :foreground ,yellow)
+     (font-lock-keyword-face           :foreground ,red)
+     (font-lock-string-face            :foreground ,green)
+     (font-lock-type-face              :foreground ,salmon)
+     (font-lock-variable-name-face     :foreground ,cyan)
+     (font-lock-reference-face         :foreground ,white)
+     (font-lock-preprocessor-face      :foreground ,yellow)
+     (font-lock-warning-face           :foreground ,red)
+     (font-lock-negation-char-face     :foreground ,blue)
+     (font-lock-comment-delimiter-face :inherit font-lock-comment-face)
 
-    ;; search and highlight
-    `(highlight           ((t :inverse-video t :extend t)))
-    `(hl-line             ((t :inherit highlight)))
-    `(secondary-selection ((t :inherit highlight)))
-    `(isearch             ((t :inherit highlight)))
-    `(lazy-highlight      ((t :inherit highlight)))
-    `(match               ((t :inherit highlight)))
-    `(region              ((t :inherit highlight)))
-    `(minibuffer-prompt   ((t :foreground ,orange)))
-    `(vertical-border     ((t :foreground ,gray)))
-    `(isearch-fail        ((t :inherit error                  :strike-through t)))
-    `(link                ((t :inherit font-lock-comment-face :underline t)))
+     ;; search and highlight
+     (highlight           :inverse-video t
+                          ,@(when (>= emacs-major-version 27) '(:extend t)))
+     (hl-line             :inherit highlight)
+     (secondary-selection :inherit highlight)
+     (isearch             :inherit highlight)
+     (lazy-highlight      :inherit highlight)
+     (match               :inherit highlight)
+     (region              :inherit highlight)
+     (minibuffer-prompt   :foreground ,orange)
+     (vertical-border     :foreground ,gray)
+     (isearch-fail        :inherit error                  :strike-through t)
+     (link                :inherit font-lock-comment-face :underline t)
 
-    ;; company
-    `(company-echo-common              ((t :inherit match)))
-    `(company-preview                  ((t :inherit match)))
-    `(company-preview-common           ((t :inherit match)))
-    `(company-preview-search           ((t :inherit match)))
-    `(company-scrollbar-bg             ((t :background ,gray)))
-    `(company-scrollbar-fg             ((t :background ,white)))
-    `(company-template-field           ((t :inherit region)))
-    `(company-tooltip                  ((t :background ,gray :foreground ,white)))
-    `(company-tooltip-annotation       ((t :underline t)))
-    `(company-tooltip-common           ((t :background ,gray :underline t)))
-    `(company-tooltip-common-selection ((t :underline t)))
-    `(company-tooltip-mouse            ((t :inherit highlight)))
-    `(company-tooltip-search           ((t :inherit match)))
-    `(company-tooltip-selection        ((t :foreground ,orange)))
+     ;; company
+     (company-echo-common              :inherit match)
+     (company-preview                  :inherit match)
+     (company-preview-common           :inherit match)
+     (company-preview-search           :inherit match)
+     (company-scrollbar-bg             :background ,gray)
+     (company-scrollbar-fg             :background ,white)
+     (company-template-field           :inherit region)
+     (company-tooltip                  :background ,gray :foreground ,white)
+     (company-tooltip-annotation       :underline t)
+     (company-tooltip-common           :background ,gray :underline t)
+     (company-tooltip-common-selection :underline t)
+     (company-tooltip-mouse            :inherit highlight)
+     (company-tooltip-search           :inherit match)
+     (company-tooltip-selection        :foreground ,orange)
 
-    ;; dired
-    `(dired-directory  ((t :foreground ,blue)))
-    `(dired-flagged    ((t :inherit error)))
-    `(dired-header     ((t :foreground ,orange)))
-    `(dired-mark       ((t :inherit success)))
-    `(dired-marked     ((t :foreground ,magenta)))
-    `(dired-perm-write ((t :foreground ,orange)))
-    `(dired-symlink    ((t :foreground ,yellow)))
-    `(dired-warning    ((t :inherit warning)))
-    `(dired-ignored    ((t :inherit font-lock-comment-face)))
+     ;; dired
+     (dired-directory  :foreground ,blue)
+     (dired-flagged    :inherit error)
+     (dired-header     :foreground ,orange)
+     (dired-mark       :inherit success)
+     (dired-marked     :foreground ,magenta)
+     (dired-perm-write :foreground ,orange)
+     (dired-symlink    :foreground ,yellow)
+     (dired-warning    :inherit warning)
+     (dired-ignored    :inherit font-lock-comment-face)
 
-    ;; eshell
-    `(eshell-ls-archive    ((t :inherit font-lock-comment-face)))
-    `(eshell-ls-backup     ((t :inherit font-lock-comment-face)))
-    `(eshell-ls-clutter    ((t :inherit font-lock-comment-face)))
-    `(eshell-ls-archive    ((t :inherit font-lock-comment-face)))
-    `(eshell-ls-product    ((t :inherit font-lock-comment-face)))
-    `(eshell-ls-directory  ((t :foreground ,blue)))
-    `(eshell-ls-executable ((t :foreground ,magenta)))
-    `(eshell-ls-special    ((t :foreground ,magenta)))
-    `(eshell-ls-symlink    ((t :foreground ,yellow)))
-    `(eshell-prompt        ((t :foreground ,orange)))
-    `(eshell-ls-missing    ((t :inherit error)))
+     ;; eshell
+     (eshell-ls-archive    :inherit font-lock-comment-face)
+     (eshell-ls-backup     :inherit font-lock-comment-face)
+     (eshell-ls-clutter    :inherit font-lock-comment-face)
+     (eshell-ls-product    :inherit font-lock-comment-face)
+     (eshell-ls-directory  :foreground ,blue)
+     (eshell-ls-executable :foreground ,magenta)
+     (eshell-ls-special    :foreground ,magenta)
+     (eshell-ls-symlink    :foreground ,yellow)
+     (eshell-prompt        :foreground ,orange)
+     (eshell-ls-missing    :inherit error)
 
-    ;; flycheck
-    `(flycheck-error                   ((t :inherit error   :underline t)))
-    `(flycheck-info                    ((t :inherit success :underline t)))
-    `(flycheck-warning                 ((t :inherit warning :underline t)))
-    `(flycheck-error-list-checker-name ((t :foreground ,magenta)))
-    `(flycheck-fringe-error            ((t :inherit error)))
-    `(flycheck-fringe-info             ((t :inherit success)))
-    `(flycheck-fringe-warning          ((t :inherit warning)))
+     ;; flycheck
+     (flycheck-error                   :inherit error   :underline t)
+     (flycheck-info                    :inherit success :underline t)
+     (flycheck-warning                 :inherit warning :underline t)
+     (flycheck-error-list-checker-name :foreground ,magenta)
+     (flycheck-fringe-error            :inherit error)
+     (flycheck-fringe-info             :inherit success)
+     (flycheck-fringe-warning          :inherit warning)
 
-    ;; magit
-    `(magit-blame-time                  ((t :foreground ,green)))
-    `(magit-blame-name                  ((t :foreground ,orange)))
-    `(magit-blame-heading               ((t :foreground ,yellow)))
-    `(magit-blame-hash                  ((t :foreground ,yellow)))
-    `(magit-blame-summary               ((t :foreground ,yellow)))
-    `(magit-blame-date                  ((t :foreground ,green)))
-    `(magit-reflog-amend                ((t :foreground ,white)))
-    `(magit-reflog-other                ((t :foreground ,white)))
-    `(magit-reflog-rebase               ((t :foreground ,white)))
-    `(magit-reflog-remote               ((t :foreground ,white)))
-    `(magit-reflog-reset                ((t :foreground ,white)))
-    `(magit-reflog-commit               ((t :foreground ,white)))
-    `(magit-reflog-cherry-pick          ((t :foreground ,white)))
-    `(magit-reflog-merge                ((t :foreground ,orange)))
-    `(magit-branch                      ((t :foreground ,white)))
-    `(magit-branch-current              ((t :foreground ,magenta)))
-    `(magit-branch-local                ((t :foreground ,blue)))
-    `(magit-branch-remote               ((t :foreground ,cyan)))
-    `(magit-diff-file-header            ((t :foreground ,yellow)))
-    `(magit-diff-file-heading           ((t :foreground ,blue)))
-    `(magit-diff-file-heading-highlight ((t :foreground ,blue)))
-    `(magit-diff-file-heading-selection ((t :foreground ,blue :background ,white)))
-    `(magit-diff-hunk-heading           ((t :foreground ,yellow)))
-    `(magit-diff-hunk-heading-highlight ((t :foreground ,yellow)))
-    `(magit-diff-hunk-heading-selection ((t :foreground ,white)))
-    `(magit-diff-added                  ((t :foreground ,green)))
-    `(magit-diff-removed                ((t :foreground ,salmon)))
-    `(magit-diff-context                ((t :foreground ,white)))
-    `(magit-diff-added-highlight        ((t :foreground ,green :bold t)))
-    `(magit-diff-removed-highlight      ((t :foreground ,salmon)))
-    `(magit-diff-context-highlight      ((t :foreground ,light-black)))
-    `(magit-diff-base                   ((t :foreground ,light-black)))
-    `(magit-diff-base-highlight         ((t :foreground ,light-black)))
-    `(magit-diff-lines-boundary         ((t :foreground ,white)))
-    `(magit-diff-lines-heading          ((t :foreground ,white)))
-    `(magit-hash                        ((t :foreground ,yellow)))
-    `(magit-item-highlight              ((t :background ,light-black)))
-    `(magit-log-author                  ((t :foreground ,orange)))
-    `(magit-log-date                    ((t :foreground ,white)))
-    `(magit-log-graph                   ((t :foreground ,gray)))
-    `(magit-process-ng                  ((t :foreground ,orange)))
-    `(magit-process-ok                  ((t :foreground ,yellow)))
-    `(magit-section-heading             ((t :foreground ,orange)))
-    `(magit-section-highlight           ((t :bold t)))
-    `(magit-section-heading-selection   ((t :foreground ,orange)))
-    `(magit-section-title               ((t :foreground ,orange)))
-    `(magit-cherry-equivalent           ((t :foreground ,orange)))
-    `(magit-cherry-unmatched            ((t :foreground ,gray)))
-    `(magit-reflog-checkout             ((t :foreground ,blue)))
-    `(magit-reflog-cherry-pick          ((t :foreground ,green)))
-    `(magit-bisect-bad                  ((t :inherit error)))
-    `(magit-bisect-good                 ((t :inherit success)))
-    `(magit-bisect-skip                 ((t :foreground ,white)))
-    `(magit-diff-conflict-heading       ((t :foreground ,white)))
-    `(magit-dimmed                      ((t :foreground ,white)))
+     ;; flymake
+     (flymake-error           :inherit error :underline t)
+     (flymake-warning         :inherit warning :underline t)
+     (flymake-note            :inherit success :underline t)
+     (flymake-error-fringe    :inherit error)
+     (flymake-warning-fringe  :inherit warning)
+     (flymake-note-fringe     :inherit success)
+     (flymake-error-echo      :inherit error)
+     (flymake-warning-echo    :inherit warning)
+     (flymake-note-echo       :inherit success)
+     (flymake-error-echo-at-eol
+      :inherit (flymake-end-of-line-diagnostics-face error))
+     (flymake-warning-echo-at-eol
+      :inherit (flymake-end-of-line-diagnostics-face warning))
+     (flymake-note-echo-at-eol
+      :inherit (flymake-end-of-line-diagnostics-face success))
 
-    ;; modeline
-    `(mode-line           ((t :foreground ,white :background ,gray)))
-    `(mode-line-inactive  ((t :foreground ,white :background ,gray)))
-    `(mode-line-buffer-id ((t :foreground ,orange :background ,gray)))
+     ;; magit
+     (magit-blame-time                  :foreground ,green)
+     (magit-blame-name                  :foreground ,orange)
+     (magit-blame-heading               :foreground ,yellow)
+     (magit-blame-hash                  :foreground ,yellow)
+     (magit-blame-summary               :foreground ,yellow)
+     (magit-blame-date                  :foreground ,green)
+     (magit-reflog-amend                :foreground ,white)
+     (magit-reflog-other                :foreground ,white)
+     (magit-reflog-rebase               :foreground ,white)
+     (magit-reflog-remote               :foreground ,white)
+     (magit-reflog-reset                :foreground ,white)
+     (magit-reflog-commit               :foreground ,white)
+     (magit-reflog-merge                :foreground ,orange)
+     (magit-branch                      :foreground ,white)
+     (magit-branch-current              :foreground ,magenta)
+     (magit-branch-local                :foreground ,blue)
+     (magit-branch-remote               :foreground ,cyan)
+     (magit-diff-file-header            :foreground ,yellow)
+     (magit-diff-file-heading           :foreground ,blue)
+     (magit-diff-file-heading-highlight :foreground ,blue)
+     (magit-diff-file-heading-selection :foreground ,blue :background ,white)
+     (magit-diff-hunk-heading           :foreground ,yellow)
+     (magit-diff-hunk-heading-highlight :foreground ,yellow)
+     (magit-diff-hunk-heading-selection :foreground ,white)
+     (magit-diff-added                  :foreground ,green)
+     (magit-diff-removed                :foreground ,salmon)
+     (magit-diff-context                :foreground ,white)
+     (magit-diff-added-highlight        :foreground ,green :weight bold)
+     (magit-diff-removed-highlight      :foreground ,salmon)
+     (magit-diff-context-highlight      :foreground ,light-black)
+     (magit-diff-base                   :foreground ,light-black)
+     (magit-diff-base-highlight         :foreground ,light-black)
+     (magit-diff-lines-boundary         :foreground ,white)
+     (magit-diff-lines-heading          :foreground ,white)
+     (magit-hash                        :foreground ,yellow)
+     (magit-item-highlight              :background ,light-black)
+     (magit-log-author                  :foreground ,orange)
+     (magit-log-date                    :foreground ,white)
+     (magit-log-graph                   :foreground ,gray)
+     (magit-process-ng                  :foreground ,orange)
+     (magit-process-ok                  :foreground ,yellow)
+     (magit-section-heading             :foreground ,orange)
+     (magit-section-highlight           :weight bold)
+     (magit-section-heading-selection   :foreground ,orange)
+     (magit-section-title               :foreground ,orange)
+     (magit-cherry-equivalent           :foreground ,orange)
+     (magit-cherry-unmatched            :foreground ,gray)
+     (magit-reflog-checkout             :foreground ,blue)
+     (magit-reflog-cherry-pick          :foreground ,green)
+     (magit-bisect-bad                  :inherit error)
+     (magit-bisect-good                 :inherit success)
+     (magit-bisect-skip                 :foreground ,white)
+     (magit-diff-conflict-heading       :foreground ,white)
+     (magit-dimmed                      :foreground ,white)
 
-    ;; term
-    `(term               ((t :foreground ,white :background ,black)))
-    `(term-color-black   ((t :foreground ,white)))
-    `(term-color-blue    ((t :foreground ,blue)))
-    `(term-color-cyan    ((t :foreground ,cyan)))
-    `(term-color-green   ((t :foreground ,green)))
-    `(term-color-magenta ((t :foreground ,magenta)))
-    `(term-color-red     ((t :foreground ,red)))
-    `(term-color-white   ((t :foreground ,black)))
-    `(term-color-yellow  ((t :foreground ,yellow)))
+     ;; modeline
+     (mode-line           :foreground ,white :background ,gray)
+     (mode-line-inactive  :foreground ,white :background ,gray)
+     (mode-line-buffer-id :foreground ,orange :background ,gray)
 
-    ;; line numbers
-    `(line-number              ((t :inherit default :foreground ,light-black)))
-    `(line-number-current-line ((t :inherit default :foreground ,orange :background ,gray)))
+     ;; term
+     (term               :foreground ,white :background ,black)
+     (term-color-black   :foreground ,white)
+     (term-color-blue    :foreground ,blue)
+     (term-color-cyan    :foreground ,cyan)
+     (term-color-green   :foreground ,green)
+     (term-color-magenta :foreground ,magenta)
+     (term-color-red     :foreground ,red)
+     (term-color-white   :foreground ,black)
+     (term-color-yellow  :foreground ,yellow)
 
-    ;; ido
-    `(ido-first-match ((t :foreground ,orange)))
-    `(ido-only-match  ((t :foreground ,orange)))
-    `(ido-subdir      ((t :foreground ,blue)))
-    `(ido-indicator   ((t :foreground ,black :background ,green)))
+     ;; line numbers
+     (line-number              :inherit default :foreground ,light-black)
+     (line-number-current-line :inherit default :foreground ,orange :background ,gray)
 
-    ;; show-paren
-    `(show-paren-match    ((t :inherit cursor)))
-    `(show-paren-mismatch ((t :inherit error)))
+     ;; ido
+     (ido-first-match :foreground ,orange)
+     (ido-only-match  :foreground ,orange)
+     (ido-subdir      :foreground ,blue)
+     (ido-indicator   :foreground ,black :background ,green)
 
-    ;; slime
-    `(slime-repl-inputed-output-face ((t :foreground ,white)))
+     ;; show-paren
+     (show-paren-match    :inherit cursor)
+     (show-paren-mismatch :inherit error)
 
-    ;; which key
-    `(which-key-key-face                   ((t :foreground ,blue)))
-    `(which-key-separator-face             ((t :foreground ,orange)))
-    `(which-key-note-face                  ((t :foreground ,white)))
-    `(which-key-command-description-face   ((t :foreground ,white)))
-    `(which-key-local-map-description-face ((t :foreground ,white)))
-    `(which-key-highlighted-command-face   ((t :foreground ,yellow)))
-    `(which-key-group-description-face     ((t :foreground ,red)))
-    `(which-key-special-key-face           ((t :foreground ,magenta)))
-    `(which-key-docstring-face             ((t :foreground ,green))))))
+     ;; slime
+     (slime-repl-inputed-output-face :foreground ,white)
 
+     ;; which key
+     (which-key-key-face                   :foreground ,blue)
+     (which-key-separator-face             :foreground ,orange)
+     (which-key-note-face                  :foreground ,white)
+     (which-key-command-description-face   :foreground ,white)
+     (which-key-local-map-description-face :foreground ,white)
+     (which-key-highlighted-command-face   :foreground ,yellow)
+     (which-key-group-description-face     :foreground ,red)
+     (which-key-special-key-face           :foreground ,magenta)
+     (which-key-docstring-face             :foreground ,green))))
 
 ;;;###autoload
 (when load-file-name
@@ -236,9 +261,5 @@
 (provide-theme 'mlso)
 
 (provide 'mlso-theme)
-
-;; Local Variables:
-;; no-byte-compile: t
-;; End:
 
 ;;; mlso-theme.el ends here
