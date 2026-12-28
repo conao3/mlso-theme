@@ -2,7 +2,7 @@
 
 A dark, medium-contrast color theme for Emacs with warm tones.
 
-[images/demo.png]
+![Demo](images/demo.png)
 
 High-contrast dark themes can cause glare over long sessions, while low-color terminal frames in Emacs daemon setups often mangle 256-color palettes. `mlso-theme` delivers a muted, warm dark palette for Emacs 24+ that activates per-frame on graphical displays and terminals supporting at least 256 colors, leaving low-color terminals on Emacs defaults.
 
